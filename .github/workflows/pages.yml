@@ -1,0 +1,41 @@
+name: Publish phrasebook
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, edited, deleted]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pages-${{ github.event_name != 'issues' && 'publish' || github.event.issue.user.id == 346589566 && 'publish' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'ep0646657-ship-it/moscow-russian' && (github.event_name != 'issues' || (github.event.issue.user.id == 346589566 && github.event.sender.id == 346589566))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node test.mjs
+      - run: node publish.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
