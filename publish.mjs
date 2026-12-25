@@ -15,3 +15,4 @@ for(let p=1;;p++){
 const items=applyChanges(base,issues)
 writeFileSync('public/library.json',JSON.stringify({items}))
 console.log('Added vocabulary:',items.length)
+await import('./bundle.mjs')

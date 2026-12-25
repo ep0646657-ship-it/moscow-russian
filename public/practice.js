@@ -91,11 +91,6 @@ function renderTools(q,group){
  }
 }
 const topicLinks=['start','delivery','courier','steak','metro','checkout','food','numbers','central-asia','tobacco-alcohol','taxi','linen','actions','registration']
-function openTopic(){
- idx=Math.max(0,topicLinks.indexOf(location.hash.slice(1)))
- selectedSection='';$('search').value='';render();window.scrollTo(0,0)
-}
-window.addEventListener('hashchange',openTopic)
 $('digits').oninput=updateDigits
 $('listen').onclick=speakNumber
 $('showNumber').onclick=()=>{$('reading').hidden=false;$('showNumber').hidden=true}

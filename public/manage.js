@@ -28,7 +28,7 @@ function toggleManage(){
  owner=!owner
  $('add').hidden=!owner;$('intro').hidden=!owner;$('confirmation').hidden=true
  $('manage').textContent=owner?'退出管理界面':'站长管理'
- window.scrollTo(0,0);render()
+ if(owner&&!isTopic())location.hash='start';else {window.scrollTo(0,0);render()}
 }
 async function refresh(){
  const r=await fetch('./library.json',{cache:'no-store'});if(!r.ok)throw Error('无法载入扩展词库')
@@ -37,7 +37,7 @@ async function refresh(){
  groups.forEach((g,i)=>{g.rows=data.items.filter(x=>x.category===i).map(x=>[x.kind,x.ru,x.zh,x.note,null,x]).concat(original[i])})
  $('stats').textContent=groups.length+' 个生活场景 · '+groups.reduce((n,g)=>n+g.rows.length,0)+' 条词句'
  loaded=true
- if(data.items.length)render()
+ if(data.items.length){ indexRows(); if(!session)render() }
 }
 groups.forEach((g,i)=>$('cat').add(new Option(g.name,String(i))))
 for(const k of ['词','说','听','发','看'])$('kind').add(new Option(lbl[k],k))
@@ -56,7 +56,7 @@ $('form').onsubmit=e=>{
  $('editor').close();window.scrollTo(0,0)
  }catch(e){$('error').textContent=e.message}
 }
-$('share').onclick=async()=>{const url=new URL('./',location.href).href+(idx?'#'+topicLinks[idx]:'');try{await navigator.clipboard.writeText(url);toast('已复制点读网址')}catch{prompt('复制点读网址',url)}}
+$('share').onclick=async()=>{const url=new URL('./',location.href).href+(isTopic()?'#'+topicLinks[idx]:'');try{await navigator.clipboard.writeText(url);toast('已复制点读网址')}catch{prompt('复制点读网址',url)}}
 window.speechSynthesis?.getVoices()
 openTopic()
 refresh().catch(()=>{$('access').textContent='暂时无法刷新扩展词库，基础词句仍可使用。请稍后刷新页面。'})
