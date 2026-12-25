@@ -19,13 +19,16 @@ function indexRows(){
 indexRows()
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 const lists={stars:'我的收藏',fresh:'未学习',mastered:'已掌握',pending:'学习中',due:'待复习'}
-const pages={study:'学习计划',learn:'今日学习',review:'今日复习',listening:'听力测试',me:'我的',...lists}
+const pages={study:'学习计划',learn:'今日学习',review:'今日复习',listening:'听力测试',me:'我的',dialogue:'情景对话',player:'连播与跟读',markets:'常见超市',...lists}
+let practiceSelection=null, dialogueScene=0
 function isTopic(){return topicLinks.includes(route)}
 function openTopic(){
   route=location.hash.slice(1)
   if(!Object.hasOwn(pages,route)&&!isTopic())route=''
   idx=Math.max(0,topicLinks.indexOf(route))
   selectedSection='';$('search').value='';session=null
+  if(route==='markets'){idx=1;selectedSection='常见超市'}
+  if(route!=='player')practiceSelection=null
   window.scrollTo(0,0)
   render()
 }
@@ -45,11 +48,11 @@ window.addEventListener('storage',e=>{
   data=JSON.parse(e.newValue);settings();if(!session)render()
 })
 function dashboard(){
-  $('streak').textContent=plan.streak?'连续学习 '+plan.streak+' 天':'每天 10 条'
-  const goal=Math.min(10,plan.learned+plan.fresh.length)
+  $('streak').textContent=plan.streak?'连续学习 '+plan.streak+' 天':'每天 '+plan.target+' 条'
+  const goal=Math.min(plan.target,plan.learned+plan.fresh.length)
   $('goal').max=goal||1
   $('goal').value=plan.learned
-  $('count').textContent=goal?plan.learned+' / '+goal:'全部学完'
+  $('count').textContent=goal?(plan.learned>goal?'已学 '+plan.learned+' 条':plan.learned+' / '+goal):'全部学完'
   const label=plan.next.length?(plan.learned?'继续学习':'开始学习'):plan.due.length?'开始复习':'查看进度'
   $('begin').href=plan.next.length?'#learn':plan.due.length?'#review':'#study'
   $('begin').innerHTML=label+icon('arrow')
@@ -80,7 +83,7 @@ function phrase(k){
   a.innerHTML=`<div class="info"><p><span class="tag t${type}">${lbl[type]}</span>${escapeHTML(zh)}</p>
     <button class="reveal">看俄语</button><div class="answer"><p lang="ru" class="ru">${escapeHTML(ru)}</p>
     ${note?'<p class="note">'+escapeHTML(note)+'</p>':''}</div>
-    <div class="actions"><button class="star"></button><button class="copy">复制</button>
+    <div class="actions"><button class="star"></button><button class="copy">复制</button><button class="shadow">跟读</button>
     ${!isTopic()||$('search').value?'<a class="muted" href="#'+topicLinks[i]+'">'+groups[i].name+'</a>':''}</div></div>
     <button class="play" aria-label="播放俄语">${icon('sound')}</button>`
   const find=s=>a.querySelector('.'+s),rev=find('reveal'),ans=find('answer')
@@ -88,14 +91,15 @@ function phrase(k){
   rev.onclick=()=>{ans.hidden=false;rev.hidden=true}
   find('play').onclick=e=>pronounce(row,e.currentTarget)
   find('copy').onclick=()=>copy(clean(ru))
+  find('shadow').onclick=()=>{practiceSelection={keys:[k],name:'单句跟读'};location.hash='player'}
   starButton(find('star'),k)
   manage(a,item)
   return a
 }
 function render(){
-  stop();sync()
+  endPractice();stop();sync()
   const q=norm($('search').value.trim()),home=!route&&!q
-  const list=Object.hasOwn(lists,route), library=!!q||isTopic()||list
+  const list=Object.hasOwn(lists,route), library=!!q||isTopic()||list||route==='markets'
   $('home').hidden=$('scenes').hidden=!home
   $('control').hidden=!(library||home)
   $('slow').hidden=$('quiz').hidden=!library
@@ -114,6 +118,7 @@ function render(){
   if(!library)return showPanel()
   const group=groups[idx]
   renderTools(q,group)
+  if(route==='markets')$('sections').replaceChildren()
   let keys
   if(q)keys=[...entries.keys()].filter(k=>{
     const {row,i}=entries.get(k),g=groups[i]
@@ -124,6 +129,17 @@ function render(){
   $('heading').textContent='共 '+keys.length+' 条词句'
   $('tip').textContent=q?(keys.length?'已搜索所有场景。':'换个短词试试，比如“卡”“水”或“门”。'):list?(route==='stars'&&!keys.length?'在词句下方点星标，常用的话就收在这里。':''):group.tip
   if(route==='stars'&&!q&&keys.length)$('tip').innerHTML='<a class="link" href="#listening">用收藏练听力</a>'
+  if(route==='markets'&&!q)$('tip').textContent='听店名、认招牌。点复制即可把俄语店名粘贴到地图里。中文名称仅作记忆提示。'
+  $('practiceLinks').innerHTML=keys.length?'<a href="#player" id="playList">'+icon('sound')+'连播跟读</a>':''
+  if(keys.length)$('playList').onclick=()=>{
+    practiceSelection={keys,name:q?'搜索结果':selectedSection||$('pageTitle').textContent}
+  }
+  if(isTopic()&&!q){
+    const a=document.createElement('a')
+    a.href='#dialogue';a.innerHTML=icon('chat')+'练对话'
+    a.onclick=()=>{dialogueScene=idx}
+    $('practiceLinks').append(a)
+  }
   $('items').replaceChildren(...keys.map(phrase))
 }
 $('search').oninput=()=>{

@@ -159,3 +159,50 @@ dialog input,select{margin-top:4px;font-weight:400}
  .control button{padding:10px 6px}
 }
 .info .actions{flex-direction:row;margin:6px 0 -7px -6px;gap:6px}.info .actions a{margin-left:auto;font-size:12px}.info .actions .star svg{width:19px;height:19px}.info .actions .star{padding:10px}
+/* V2.2 practice controls */
+.editTarget{background:#ffffffa8;color:#175b4d;font-size:13px;font-weight:600;vertical-align:middle;border:1px solid #12675b30;padding:5px 9px}
+.training{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+.training a,.shadow{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--green);font-size:14px;font-weight:600}
+.training a{flex:1;background:var(--pale);border-radius:11px;padding:11px 5px}
+.training svg{width:18px;height:18px}
+.shadow{padding:9px 2px}
+#practiceLinks:empty{display:none}
+.pager,.recordControls,.modes{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0}
+.pager button{flex:1;padding:12px 5px;white-space:nowrap}
+.pager .on{flex:1.35}
+.recordControls{margin:0 0 8px;flex-wrap:wrap}
+#recArea{border-top:1px solid var(--line);padding-top:15px;text-align:center}
+#recArea .hint{font-size:13px}
+#micInfo{min-height:1.5em}
+#record:not(:disabled):focus-visible{outline-offset:2px}
+#track{text-align:center;overflow-wrap:anywhere}
+#track .play{width:58px;height:58px;margin:12px auto}
+#track .ru{margin:18px 0 8px}
+.modes label{flex:1;min-width:0;font-size:14px;margin:0}
+.modes select{width:100%;margin-bottom:0;font-size:15px;padding:9px 4px}
+.talk .row{margin-top:4px}
+.talk small{display:block;color:var(--text);font-size:14px;font-weight:400;margin-top:3px}
+.talk [lang=ru]{font:600 calc(18px * var(--scale))/1.35 Arial,sans-serif;overflow-wrap:anywhere}
+.bubble{display:flex;align-items:center;gap:10px;text-align:left;background:var(--pale);max-width:95%;padding:14px;margin:10px 0 18px;border-radius:4px 16px 16px}
+.bubble svg{color:var(--green)}
+.bubble.mine{margin-left:auto;background:var(--bg);border-radius:16px 16px 4px}
+.bubble.active svg{stroke-width:3}
+#tipTalk{scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))}
+#tipTalk:not(:empty){padding:10px;background:var(--pale);border-radius:12px}
+#tipTalk .row{margin:0}
+@media(max-width:480px){
+ .training a{font-size:13px;gap:4px}
+ .training{gap:6px}
+ .editTarget{font-size:12px;padding:5px 7px}
+ .lesson .prompt{margin:12px 0}
+ .lesson .play{margin:10px auto;width:58px;height:58px}
+ .modes,.pager,.recordControls{gap:6px}
+ .recordControls button{font-size:14px;padding-inline:8px}
+}
+@media(max-width:365px){
+ .training a{font-size:12px}
+ .training svg{width:15px}
+ .hero h1{font-size:22px}
+ .modes select{font-size:13px}
+ .info .actions{flex-wrap:wrap}
+}

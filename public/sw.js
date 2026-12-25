@@ -1,7 +1,7 @@
 const shellName='moscow-russian-shell-BUILD_ID'
 const shell=['./','./index.html','./style.css','./moscow.svg','./logo.svg','./icon-192.png','./icon-512.png',
   './app.webmanifest','./app.js','./icons.js','./numbers.js','./practice.js','./study.js','./lessons.js',
-  './offline.js','./manage.js','./library.json']
+  './offline.js','./speaking.js','./dialogues.js','./manage.js','./library.json']
 const url=path=>new URL(path,self.registration.scope).href
 const files=new Set(shell.map(url))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -16,8 +16,10 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim()
 })()))
 async function clipResponse(request,id){
-  const cache=await caches.open('moscow-russian-audio-v1')
-  const bundle=await cache.match(url('./audio.pack'))
+  const cache=await caches.open('moscow-russian-audio-v22')
+  let bundle=await cache.match(url('./audio-v22.pack'))
+  // Keep the previous 495 recordings available until the expanded download succeeds.
+  if(!bundle&&id<495)bundle=await caches.match(url('./audio.pack'),{cacheName:'moscow-russian-audio-v1'})
   if(!bundle)return fetch(request)
   const blob=await bundle.blob()
   const offsets=new DataView(await blob.slice(4+4*id,12+4*id).arrayBuffer())
@@ -49,6 +51,6 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return
   const path=request.url.split(/[?#]/)[0]
   const audio=path.slice(self.registration.scope.length).match(/^audio\/(\d+)\.mp3$/)
-  if(audio&&+audio[1]<495)event.respondWith(clipResponse(request,+audio[1]))
+  if(audio&&+audio[1]<649)event.respondWith(clipResponse(request,+audio[1]))
   else if(files.has(path))event.respondWith(page(request,path))
 })

@@ -2,8 +2,8 @@ import {applyChanges,ownerID,prefix} from './changes.mjs'
 import {readFileSync as read,statSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const base=JSON.parse(read('public/groups.json','utf8')), rows=base.flatMap(g=>g.rows)
-assert.equal(rows.length,496)
-assert.equal(new Set(rows.map(r=>r[4])).size,495)
+assert.equal(rows.length,650)
+assert.equal(new Set(rows.map(r=>r[4])).size,649)
 assert.deepEqual(JSON.parse(read('public/index.html','utf8').match(/^const groups=(.*);$/m)[1]),base)
 for(const g of base.slice(6))for(const r of g.rows)assert(g.sections[r[4]])
 import numberReader from './public/numbers.js'
@@ -38,10 +38,10 @@ for(const f of ['public/index.html','public/manage.js','public/groups.json']){
  const src=read(f,'utf8')
  for(const forbidden of ['chatgpt.site','/api/library','Lenovo','LIBRARY_OWNER','ghp_','github_pat_'])assert(!src.includes(forbidden))
 }
-console.log('496 phrases, 495 audio files, number, permission, update and duplicate checks passed.')
+console.log('650 phrases, 649 audio files, number, permission, update and duplicate checks passed.')
 import study from './public/study.js'
 const ids=base.flatMap((g,i)=>g.rows.map(r=>study.key(r,i)))
-assert.equal(new Set(ids).size,496)
+assert.equal(new Set(ids).size,650)
 assert.equal(study.key(['词','привет','','',null,{id:5}],1),'issue-5')
 const state=study.empty()
 const schedule=d=>study.plan(state,ids,d)
@@ -70,3 +70,31 @@ assert.equal(state.daily[54].total,2)
 assert.equal(schedule(54).next.length,10)
 assert.equal(study.day(new Date(2027,0,1))-study.day(new Date(2026,11,31)),1)
 console.log('Study keys, daily limits, review intervals, listening and streak checks passed.')
+import conversations from './public/dialogues.js'
+assert.equal(conversations.length,base.length)
+assert.equal(conversations.reduce((n,x)=>n+x[2].length,0),43)
+for(const [i,[name,task,rounds]] of conversations.entries()){
+  assert(name&&task)
+  const scene=new Map(base[i].rows.map(r=>[r[4],r]))
+  for(const turn of rounds){
+    assert.equal(new Set(turn).size,4)
+    for(const id of turn)assert(scene.has(id),name+' missing '+id)
+    assert.equal(scene.get(turn[0])[0],'听')
+    assert.equal(scene.get(turn[1])[0],'说')
+  }
+}
+assert.equal(Object.values(base[1].sections).filter(x=>x==='常见超市').length,10)
+const custom=study.empty()
+delete custom.target
+assert.equal(study.plan(custom,ids,0).next.length,10)
+custom.target=7
+study.mark(custom,ids[0],0,'yes')
+study.mark(custom,ids[1],0,'no')
+assert.equal(study.plan(custom,ids,0).next.length,5)
+custom.target=1
+assert.equal(study.plan(custom,ids,0).next.length,0)
+assert.equal(study.plan(custom,ids,0).learned,2)
+assert.deepEqual(study.plan(custom,ids,0).due,[ids[1]])
+custom.target=25
+assert.equal(study.plan(custom,ids,0).next.length,23)
+console.log('Custom goals, 10 stores and all conversation rounds passed.')

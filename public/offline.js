@@ -1,4 +1,4 @@
-const recordings='moscow-russian-audio-v1'
+const recordings='moscow-russian-audio-v22'
 let downloadBusy=false, offlineReady=false
 const installed = 'serviceWorker' in navigator && window.isSecureContext
   ? navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null)
@@ -6,14 +6,14 @@ const installed = 'serviceWorker' in navigator && window.isSecureContext
 function showDownload(text){
   if(!$('download'))return
   $('download').disabled=downloadBusy||offlineReady
-  $('download').textContent=downloadBusy?'正在下载…':offlineReady?'已下载全部基础录音':'下载离线音频 · 6.3 MB'
-  $('offlineInfo').textContent=text|| (offlineReady?'离线就绪 · 496 条词句，495 段录音':'首次下载时请保持网络连接。')
+  $('download').textContent=downloadBusy?'正在下载…':offlineReady?'已下载全部基础录音':'下载离线音频 · 8.4 MB'
+  $('offlineInfo').textContent=text|| (offlineReady?'离线就绪 · 650 条词句，649 段录音':'首次下载时请保持网络连接。')
 }
 async function setupDownload(){
   showDownload()
   try{
     const cache=await caches.open(recordings)
-    offlineReady=!!await cache.match('./audio.pack')
+    offlineReady=!!await cache.match('./audio-v22.pack')
     showDownload()
     if(!$('download'))return
     $('download').onclick=async()=>{
@@ -22,13 +22,14 @@ async function setupDownload(){
       try{
         const ready=await Promise.race([installed,new Promise(resolve=>setTimeout(()=>resolve(null),30000))])
         if(!ready)throw Error('offline unavailable')
-        const r=await fetch('./audio.pack')
+        const r=await fetch('./audio-v22.pack')
         if(!r.ok)throw Error('download failed')
         const blob=await r.blob()
         const size=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0,true)
-        if(size!==blob.size||size<6000000)throw Error('incomplete')
-        await cache.put('./audio.pack',new Response(blob))
+        if(size!==blob.size||size<8400000)throw Error('incomplete')
+        await cache.put('./audio-v22.pack',new Response(blob))
         offlineReady=true
+        await caches.delete('moscow-russian-audio-v1').catch(()=>{})
       }catch{error='下载失败，请检查网络和可用空间后重试。'}
       downloadBusy=false;showDownload(error)
       if(offlineReady)toast('基础词库和录音已可离线使用')

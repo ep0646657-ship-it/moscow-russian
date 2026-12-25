@@ -8,7 +8,7 @@ const study = (() => {
     return row[5] ? 'issue-' + row[5].id : category + '-' + row[4]
   }
   function empty() {
-    return {stars: [], cards: {}, daily: {}, theme:'light', size:1}
+    return {stars: [], cards: {}, daily: {}, theme:'light', size:1, target:10}
   }
   function mark(data, id, today, answer) {
     const card = data.cards[id] || {level:0}
@@ -48,8 +48,9 @@ const study = (() => {
     const fresh = ids.filter(k=>!cards[k])
     const mastered = ids.filter(k=>cards[k]?.level >= 3)
     const pending = ids.filter(k=>cards[k] && cards[k].level < 3)
-    return {learned, due, fresh, mastered, pending,
-      next:fresh.slice(0, Math.max(0,10-learned)), streak:streak(data,today)}
+    const target=Number.isInteger(data.target)&&data.target>0 ? data.target : 10
+    return {learned, due, fresh, mastered, pending, target,
+      next:fresh.slice(0, Math.max(0,target-learned)), streak:streak(data,today)}
   }
   return {day, key, empty, mark, streak, plan, intervals}
 })()
