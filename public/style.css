@@ -206,3 +206,61 @@ dialog input,select{margin-top:4px;font-weight:400}
  .modes select{font-size:13px}
  .info .actions{flex-wrap:wrap}
 }
+/* Category directory and quick access */
+#currentScope{color:#145c50;font-size:14px;padding:2px 6px 2px 0}
+#currentScope:hover{text-decoration:underline}
+#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tabs a{padding:16px 12px}
+#tabs small{font-size:12px}
+#tabs a>svg{display:none}
+.quickRow,.chips,.chips a,.addPin,.sceneRow,.pinButton{display:flex;align-items:center}
+.quickRow{gap:12px;font-size:14px;padding-top:8px;white-space:nowrap}
+.quickRow .link{margin-left:auto;padding:8px 2px;text-decoration:none}
+.chips{gap:8px;flex:1;flex-wrap:wrap;padding:3px 1px}
+.moreChips{color:var(--green);background:var(--pale);font-size:13px;padding:7px 10px}
+.chips a,.addPin{gap:6px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:7px 10px;font-size:14px;color:var(--green);font-weight:550}
+.chips svg,.pinButton svg{width:16px;height:16px}
+.addPin{border:1px dashed var(--green)}
+#pinDialog[open]{display:flex;flex-direction:column;max-height:min(86dvh,720px);padding-bottom:10px}
+#pinDialog .align{margin-bottom:4px}
+#pinChoices{overflow-y:auto;overscroll-behavior:contain}
+#pinChoices fieldset{padding:5px 0;margin:0 0 10px;border:none}
+#pinChoices legend{font-weight:bold;font-size:14px;padding:0}
+#pinChoices button{margin:4px 5px 2px 0;font-size:14px}
+#pinChoices [aria-pressed=true]{color:white;background:#115f50}
+#pinChoices [aria-pressed=true]::before{content:'✓ '}
+#subhead .pinButton{margin-left:auto}
+.pinButton{color:var(--text);font-size:13px;font-weight:550;gap:4px;line-height:24px;padding:9px 6px;white-space:nowrap}
+.pinButton[aria-pressed=true]{background:var(--pale);color:var(--green)}
+.pinButton[aria-pressed=true] svg{fill:currentColor}
+.sceneRow{border-bottom:1px solid var(--line);gap:10px}
+.sceneRow:last-child{border:0}
+.sceneRow .line{flex:1;border:0}
+.box.sceneList{padding:3px 16px}
+.categoryHero .row{margin:10px 0 0;font-size:15px}
+.categoryHero .training{margin-top:5px}
+.categoryHero .link{text-decoration:none}
+@media(max-width:850px){
+ #tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ #tabs a{padding:13px 10px}
+ #tabs small{font-size:11px;letter-spacing:-.02em}
+ .quickRow{gap:8px;font-size:13px}
+ .chips a,.addPin,.quickRow .link{font-size:13px}
+ .quickRow .chips{gap:5px}
+ .chips svg{display:none}
+ .hero .meter{margin:3px 0 10px}
+ .hero h1{margin-top:4px}
+ .chips a{padding:7px 9px}
+ .box.sceneList{padding:3px 11px}
+}
+@media(max-width:365px){
+ .chips a,.chips button{font-size:12px;padding:7px 6px}
+ .quickRow{gap:5px}
+ #tabs a{padding:10px 6px;gap:5px}
+ #tabs small{font-size:10px}
+ .sceneRow .line{font-size:14px;gap:6px}
+ .sceneRow i{width:32px;height:34px}
+ .sceneRow{gap:4px}
+}

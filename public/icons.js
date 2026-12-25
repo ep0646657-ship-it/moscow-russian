@@ -1,4 +1,7 @@
 const paths = {
+ medical:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+ pin:'M14 3l7 7-3 1-4 4-1 5-9-9 5-1 4-4zM8 16l-6 6',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
  home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
  book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
  star:'m12 2 3.2 6.4 7 1-5.1 5 .9 7-6-3.3-6 3.3.9-7-5.1-5 7-1z',
@@ -28,7 +31,8 @@ const paths = {
  doc:'M5 2h10l4 4v16H5zm9 0v5h5M9 12h6m-6 5h6',
  fire:'M12 2q9 7 8 13a8 8 0 1 1-16-2l3-6 2 4q4-3 3-9Z'
 }
-const topicIcons=['chat','cart','bag','fork','train','card','apple','number','bowl','shop','taxi','bed','walk','doc']
+const topicIcons=['chat','cart','bag','fork','train','card','apple','number','bowl','shop','taxi','bed','walk','doc',
+ 'user','bag','bowl','train','shop','book','medical','medical','clock']
 function icon(name) {
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 }

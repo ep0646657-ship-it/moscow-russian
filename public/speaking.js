@@ -77,7 +77,8 @@ function showPlayer(){
       ${initial?'<option value="picked">'+escapeHTML(initial.name)+'</option>':''}
       <option value="all">全部场景</option><option value="stars">我的收藏</option>
       <option value="due">待复习</option><option value="markets">常见超市</option>
-      ${groups.map((g,i)=>'<option value="'+i+'">'+g.name+'</option>').join('')}
+      <optgroup label="按分类">${scopeOptions()}</optgroup>
+      <optgroup label="按场景">${groups.map((g,i)=>'<option value="'+i+'">'+g.name+'</option>').join('')}</optgroup>
     </select></label>
     <div id="track"></div>
     <div id="deck">
@@ -165,14 +166,11 @@ function showPlayer(){
     pause();disposeRecorder?.()
     const value=$('playlist').value
     keys=value==='picked'?initial.keys.filter(k=>entries.has(k)):
-      value==='stars'?data.stars.filter(k=>entries.has(k)):
-      value==='due'?plan.due:[...entries.keys()].filter(k=>{
-        const {row,i}=entries.get(k)
-        return value==='all'||(value==='markets'?groups[i].sections?.[row[4]]==='常见超市':i===+value)
-      })
+      value==='due'?plan.due:sceneKeys(value)
     pos=0;$('deck').hidden=!keys.length
     if(keys.length)draw()
     else $('track').textContent='这里还没有词句，换一个播放范围试试。'
   }
+  if(!initial&&categoryFor(data.scope))$('playlist').value=data.scope
   $('playlist').onchange()
 }

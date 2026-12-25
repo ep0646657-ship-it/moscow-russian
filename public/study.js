@@ -41,7 +41,7 @@ const study = (() => {
     while (data.daily[today--]) count++
     return count
   }
-  function plan(data, ids, today) {
+  function plan(data, ids, today, scope=null) {
     const cards = data.cards
     const learned = data.daily[today]?.learn || 0
     const due = ids.filter(k=>cards[k]?.due <= today).sort((a,b)=>cards[a].due-cards[b].due)
@@ -49,9 +49,17 @@ const study = (() => {
     const mastered = ids.filter(k=>cards[k]?.level >= 3)
     const pending = ids.filter(k=>cards[k] && cards[k].level < 3)
     const target=Number.isInteger(data.target)&&data.target>0 ? data.target : 10
-    return {learned, due, fresh, mastered, pending, target,
-      next:fresh.slice(0, Math.max(0,target-learned)), streak:streak(data,today)}
+    const selected=scope&&new Set(scope)
+    const available=selected?fresh.filter(k=>selected.has(k)):fresh
+    if(selected)due.sort((a,b)=>Number(selected.has(b))-Number(selected.has(a)))
+    return {learned, due, fresh, mastered, pending, target, available,
+      next:available.slice(0, Math.max(0,target-learned)), streak:streak(data,today)}
   }
-  return {day, key, empty, mark, streak, plan, intervals}
+  function drill(data, ids, today){
+    const p=plan(data,ids,today)
+    const due=new Set(p.due)
+    return [...p.due,...p.fresh,...p.pending.filter(k=>!due.has(k)),...p.mastered.filter(k=>!due.has(k))].slice(0,p.target)
+  }
+  return {day, key, empty, mark, streak, plan, drill, intervals}
 })()
 if (typeof module !== 'undefined') module.exports = study

@@ -35,7 +35,6 @@ async function refresh(){
  const data=await r.json()
  if(!Array.isArray(data.items))throw Error('词库格式错误')
  groups.forEach((g,i)=>{g.rows=data.items.filter(x=>x.category===i).map(x=>[x.kind,x.ru,x.zh,x.note,null,x]).concat(original[i])})
- $('stats').textContent=groups.length+' 个生活场景 · '+groups.reduce((n,g)=>n+g.rows.length,0)+' 条词句'
  loaded=true
  if(data.items.length){ indexRows(); if(!session)render() }
 }
@@ -56,7 +55,7 @@ $('form').onsubmit=e=>{
  $('editor').close();window.scrollTo(0,0)
  }catch(e){$('error').textContent=e.message}
 }
-$('share').onclick=async()=>{const url=new URL('./',location.href).href+(isTopic()||route==='markets'?'#'+route:'');try{await navigator.clipboard.writeText(url);toast('已复制点读网址')}catch{prompt('复制点读网址',url)}}
+$('share').onclick=async()=>{const url=new URL('./',location.href).href+(parentFor(route)||categoryFor(route)?'#'+route:'');try{await navigator.clipboard.writeText(url);toast('已复制点读网址')}catch{prompt('复制点读网址',url)}}
 window.speechSynthesis?.getVoices()
 openTopic()
 refresh().catch(()=>{$('access').textContent='暂时无法刷新扩展词库，基础词句仍可使用。请稍后刷新页面。'})

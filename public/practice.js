@@ -90,7 +90,8 @@ function renderTools(q,group){
    area.append(btn)
  }
 }
-const topicLinks=['start','delivery','courier','steak','metro','checkout','food','numbers','central-asia','tobacco-alcohol','taxi','linen','actions','registration']
+const topicLinks=['start','delivery','courier','steak','metro','checkout','food','numbers','central-asia','tobacco-alcohol','taxi','linen','actions','registration',
+  'friends','clothes','cafe','rail','parcel','classroom','pharmacy','clinic','time']
 $('digits').oninput=updateDigits
 $('listen').onclick=speakNumber
 $('showNumber').onclick=()=>{$('reading').hidden=false;$('showNumber').hidden=true}

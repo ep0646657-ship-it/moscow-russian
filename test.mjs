@@ -2,8 +2,8 @@ import {applyChanges,ownerID,prefix} from './changes.mjs'
 import {readFileSync as read,statSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const base=JSON.parse(read('public/groups.json','utf8')), rows=base.flatMap(g=>g.rows)
-assert.equal(rows.length,650)
-assert.equal(new Set(rows.map(r=>r[4])).size,649)
+assert.equal(rows.length,800)
+assert.equal(new Set(rows.map(r=>r[4])).size,799)
 assert.deepEqual(JSON.parse(read('public/index.html','utf8').match(/^const groups=(.*);$/m)[1]),base)
 for(const g of base.slice(6))for(const r of g.rows)assert(g.sections[r[4]])
 import numberReader from './public/numbers.js'
@@ -38,10 +38,10 @@ for(const f of ['public/index.html','public/manage.js','public/groups.json']){
  const src=read(f,'utf8')
  for(const forbidden of ['chatgpt.site','/api/library','Lenovo','LIBRARY_OWNER','ghp_','github_pat_'])assert(!src.includes(forbidden))
 }
-console.log('650 phrases, 649 audio files, number, permission, update and duplicate checks passed.')
+console.log('800 phrases, 799 audio files, number, permission, update and duplicate checks passed.')
 import study from './public/study.js'
 const ids=base.flatMap((g,i)=>g.rows.map(r=>study.key(r,i)))
-assert.equal(new Set(ids).size,650)
+assert.equal(new Set(ids).size,800)
 assert.equal(study.key(['词','привет','','',null,{id:5}],1),'issue-5')
 const state=study.empty()
 const schedule=d=>study.plan(state,ids,d)
@@ -72,7 +72,7 @@ assert.equal(study.day(new Date(2027,0,1))-study.day(new Date(2026,11,31)),1)
 console.log('Study keys, daily limits, review intervals, listening and streak checks passed.')
 import conversations from './public/dialogues.js'
 assert.equal(conversations.length,base.length)
-assert.equal(conversations.reduce((n,x)=>n+x[2].length,0),43)
+assert.equal(conversations.reduce((n,x)=>n+x[2].length,0),70)
 for(const [i,[name,task,rounds]] of conversations.entries()){
   assert(name&&task)
   const scene=new Map(base[i].rows.map(r=>[r[4],r]))
@@ -98,3 +98,21 @@ assert.deepEqual(study.plan(custom,ids,0).due,[ids[1]])
 custom.target=25
 assert.equal(study.plan(custom,ids,0).next.length,23)
 console.log('Custom goals, 10 stores and all conversation rounds passed.')
+import categories from './public/catalog.js'
+assert.equal(categories.length,8)
+const topics=read('public/practice.js','utf8').match(/const topicLinks=(\[[^\]]+\])/)[1]
+const routes=JSON.parse(topics.replaceAll("'",'"'))
+assert.equal(routes.length,base.length)
+assert.deepEqual(categories.flatMap(c=>c.scenes).sort(),[...routes,'markets'].sort())
+assert.equal(new Set(categories.map(c=>c.id)).size,8)
+const scoped=study.empty()
+scoped.target=3
+study.mark(scoped,ids[0],0,'no')
+study.mark(scoped,ids[11],0,'no')
+const focus=ids.slice(10,20)
+const scopedPlan=study.plan(scoped,ids,0,focus)
+assert.deepEqual(scopedPlan.next,[ids[10]])
+assert.deepEqual(scopedPlan.due,[ids[11],ids[0]])
+assert.deepEqual(study.drill(scoped,focus,0),[ids[11],ids[10],ids[12]])
+assert.equal(study.plan(scoped,ids,0).fresh.length,798)
+console.log('Eight category pages, route coverage, focused plan and due order passed.')
